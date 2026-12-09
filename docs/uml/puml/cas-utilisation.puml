@@ -1,0 +1,82 @@
+@startuml cas-utilisation
+' Diagramme de cas d'utilisation — Quincaillerie Laurentienne (Projet A)
+' Rendu : extension PlantUML de VS Code ou https://www.plantuml.com/plantuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor Visiteur as V
+actor Client as C
+actor Commis as K
+actor "Gérant" as G
+actor Administrateur as A
+actor "Stripe" as S <<système>>
+actor "Fournisseur LLM" as L <<système>>
+actor "Horloge" as H <<système>>
+
+C -|> V
+G -|> K
+
+rectangle "Boutique en ligne (web + mobile)" {
+  usecase "Consulter le catalogue" as UC1
+  usecase "Rechercher un produit" as UC2
+  usecase "Voir la disponibilité\npar magasin" as UC3
+  usecase "Poser une question\nà l'agent" as UC4
+  usecase "Créer un compte" as UC5
+  usecase "Gérer son panier" as UC6
+  usecase "Passer une commande" as UC7
+  usecase "Payer la commande" as UC8
+  usecase "Suivre sa commande" as UC9
+  usecase "Présenter le code QR" as UC10
+  usecase "Annuler sa commande" as UC11
+  usecase "Exporter / supprimer\nses données" as UC12
+}
+rectangle "Opérations en magasin (bureau)" {
+  usecase "S'authentifier avec MFA" as UC20
+  usecase "Préparer une commande" as UC21
+  usecase "Valider une cueillette" as UC22
+  usecase "Ajuster le stock" as UC23
+  usecase "Recevoir de la marchandise" as UC24
+  usecase "Approuver un ajustement" as UC25
+  usecase "Annuler et rembourser" as UC26
+}
+rectangle "Administration (web)" {
+  usecase "Gérer les produits" as UC30
+  usecase "Gérer les utilisateurs" as UC31
+  usecase "Gérer les promotions" as UC32
+  usecase "Consulter le tableau de bord" as UC33
+  usecase "Consulter le journal d'audit" as UC34
+  usecase "Gérer la base de connaissances" as UC35
+  usecase "Expirer les réservations" as UC36
+}
+
+V --> UC1
+V --> UC2
+V --> UC3
+V --> UC4
+V --> UC5
+C --> UC6
+C --> UC7
+C --> UC9
+C --> UC10
+C --> UC11
+C --> UC12
+UC7 .> UC8 : <<include>>
+UC8 --> S
+UC4 --> L
+K --> UC20
+K --> UC21
+K --> UC22
+K --> UC23
+G --> UC24
+G --> UC25
+G --> UC26
+UC25 .> UC23 : <<extend>>
+A --> UC20
+A --> UC30
+A --> UC31
+A --> UC32
+A --> UC33
+A --> UC34
+A --> UC35
+H --> UC36
+@enduml

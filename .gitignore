@@ -1,0 +1,47 @@
+# Secrets — ne JAMAIS versionner
+.env
+.env.*
+!.env.example
+seed-credentials.local.txt
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Node / Expo
+node_modules/
+dist/
+.expo/
+web-build/
+*.apk
+*.aab
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+publish/
+
+# Téléversements et sauvegardes locales
+api/media/*
+!api/media/.gitkeep
+!api/media/placeholders/
+*.dump
+
+# Système / éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

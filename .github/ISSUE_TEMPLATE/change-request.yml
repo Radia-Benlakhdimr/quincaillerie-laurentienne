@@ -1,0 +1,15 @@
+name: Demande de changement
+description: Changement demandé par le responsable du projet (client)
+labels: ["change-request"]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: Changement demandé }
+    validations: { required: true }
+  - type: textarea
+    id: impact
+    attributes: { label: Impact (récits touchés, estimation, risque, sécurité) }
+    validations: { required: true }
+  - type: dropdown
+    id: decision
+    attributes: { label: Décision, options: [À analyser, Accepté, Reporté, Refusé] }

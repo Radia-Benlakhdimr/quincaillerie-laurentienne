@@ -1,0 +1,129 @@
+@startuml classes-domaine
+' Diagramme de classes du domaine (analyse) — correspond à api/app/models
+hide empty methods
+skinparam classAttributeIconSize 0
+
+enum Role {
+  client
+  clerk
+  manager
+  admin
+}
+class User {
+  id : UUID
+  email : String {unique}
+  role : Role
+  language : String
+  emailVerifiedAt : DateTime [0..1]
+  mfaEnabled : Boolean
+  isActive : Boolean
+}
+class Consent {
+  type : String
+  version : String
+  grantedAt : DateTime
+  revokedAt : DateTime [0..1]
+}
+class Store {
+  code : String
+  name : String
+  address : String
+}
+class Category {
+  slug : String
+  nameFr : String
+  nameEn : String
+}
+class Product {
+  sku : String {unique}
+  nameFr : String
+  nameEn : String
+  brand : String
+  priceCents : Integer
+  isActive : Boolean
+}
+class Inventory {
+  onHand : Integer
+  reserved : Integer
+  reorderThreshold : Integer
+  /available : Integer
+}
+class StockMovement {
+  type : String
+  quantity : Integer
+  reason : String [0..1]
+  createdAt : DateTime
+}
+class Cart
+class CartItem {
+  quantity : Integer
+}
+class Order {
+  number : String {unique}
+  status : String
+  subtotalCents : Integer
+  discountCents : Integer
+  gstCents : Integer
+  qstCents : Integer
+  totalCents : Integer
+  reservationExpiresAt : DateTime [0..1]
+}
+class OrderItem {
+  quantity : Integer
+  unitPriceCents : Integer
+  productNameSnapshot : String
+}
+class PaymentEvent {
+  stripeEventId : String {unique}
+  type : String
+}
+class Promotion {
+  type : String
+  value : Integer
+  scope : String
+  startsAt : DateTime
+  endsAt : DateTime
+}
+class PromoCode {
+  code : String {unique}
+  maxUses : Integer
+  usedCount : Integer
+}
+class AuditLog {
+  action : String
+  entity : String
+}
+class KbDocument {
+  title : String
+  language : String
+  hash : String
+}
+class DocumentChunk {
+  content : String
+  embedding : vector
+}
+
+User "1" -- "*" Consent
+User "*" -- "*" Store : affecté à
+User "1" -- "0..1" Cart
+Cart "1" *-- "*" CartItem
+CartItem "*" --> "1" Product
+Category "0..1" -- "*" Category : parent
+Product "*" --> "1" Category
+Product "1" -- "*" Inventory
+Store "1" -- "*" Inventory
+Inventory "1" -- "*" StockMovement : grand livre
+User "1" -- "*" Order : passe
+Order "*" --> "1" Store : cueillette
+Order "1" *-- "1..*" OrderItem
+OrderItem "*" --> "1" Product
+Order "*" --> "0..1" PromoCode
+PromoCode "*" --> "1" Promotion
+User "0..1" -- "*" AuditLog : auteur
+KbDocument "1" *-- "1..*" DocumentChunk
+
+note bottom of Inventory
+  reserved <= onHand
+  onHand = somme des mouvements
+end note
+@enduml

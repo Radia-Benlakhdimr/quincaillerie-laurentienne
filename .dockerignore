@@ -1,0 +1,12 @@
+**/.env
+**/seed-credentials.local.txt
+**/__pycache__
+**/.pytest_cache
+**/node_modules
+api/media/*
+!api/media/placeholders
+web
+mobile
+desktop
+docs
+.git

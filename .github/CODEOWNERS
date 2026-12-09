@@ -1,0 +1,9 @@
+# Remplacer @membre-N par les identifiants GitHub de l'équipe.
+*                 @membre-1
+/api/             @membre-2 @membre-3
+/rag/             @membre-3
+/web/             @membre-4
+/mobile/          @membre-4
+/desktop/         @membre-1
+/.github/         @membre-2
+/docs/security/   @membre-3

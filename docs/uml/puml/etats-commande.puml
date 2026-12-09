@@ -1,0 +1,19 @@
+@startuml etats-commande
+' Diagramme d'états de la classe Order (A-ORD-07)
+[*] --> pending_payment : payer() / réserver 15 min
+pending_payment --> paid : webhook signé [montant = total] / vendre
+pending_payment --> expired : after(15 min) / libérer
+pending_payment --> cancelled : annulation / libérer
+expired --> paid : paiement tardif [stock disponible]
+paid --> preparing : 1er article coché
+paid --> cancelled : annuler() / rembourser
+preparing --> ready_for_pickup : marquerPrête() / émettre jeton QR
+preparing --> cancelled : annuler() [gérant]
+ready_for_pickup --> picked_up : validerCueillette() [jeton valide, bon magasin]
+ready_for_pickup --> cancelled : annuler() [gérant, plus de 7 jours]
+cancelled --> refunded : remboursement
+picked_up --> refunded : retour [30 jours max]
+picked_up --> [*]
+refunded --> [*]
+expired --> [*]
+@enduml

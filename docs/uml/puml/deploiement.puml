@@ -1,0 +1,30 @@
+@startuml deploiement
+' Diagramme de déploiement (démonstration)
+node "Poste du magasin (Windows)" as POS {
+  artifact "QuincaillerieLaurentienne.Personnel.exe" as EXE
+}
+node "Téléphone Android" as TEL {
+  artifact "APK Expo" as APK
+}
+node "Navigateur" as NAV {
+  artifact "SPA React" as SPA
+}
+node "Vercel" as VER {
+  artifact "Fichiers statiques et réécriture /api" as STATIC
+}
+node "Render (Docker)" as REN {
+  artifact "API FastAPI (uvicorn)" as API
+}
+database "Neon : PostgreSQL 16 + pgvector" as DB
+cloud "Stripe (mode test)" as STR
+cloud "OpenAI" as LLM
+
+NAV --> VER : HTTPS
+VER --> REN : HTTPS
+POS --> REN : HTTPS
+TEL --> REN : HTTPS
+REN --> DB : TLS 5432
+REN --> STR : HTTPS
+STR --> REN : webhook signé
+REN --> LLM : HTTPS
+@enduml

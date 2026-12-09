@@ -1,0 +1,30 @@
+# Environnement local : PostgreSQL 16 + pgvector et l'API.
+#   docker compose up -d db            # base seule (API lancée avec uvicorn --reload)
+#   docker compose up --build          # base + API dans un conteneur
+# Le web (npm run dev) et le mobile (npx expo start) tournent hors conteneur.
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: quincaillerie
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    env_file: api/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/quincaillerie
+      COOKIE_SECURE: "false"
+    ports: ["8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+volumes:
+  pgdata:

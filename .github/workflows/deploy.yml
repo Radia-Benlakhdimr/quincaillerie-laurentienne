@@ -1,0 +1,23 @@
+# Vercel (web) et Render (API) se redéploient automatiquement sur chaque fusion dans main
+# (intégrations GitHub natives). Ce flux sert au déploiement manuel / après une étiquette,
+# et vérifie l'API en ligne. Secrets du dépôt : RENDER_DEPLOY_HOOK_URL, API_PUBLIC_URL.
+name: deploy
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Déclencher le déploiement Render
+        run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+      - name: Attendre /health
+        run: |
+          for i in $(seq 1 40); do
+            if curl -fsS "${{ secrets.API_PUBLIC_URL }}/health"; then exit 0; fi
+            sleep 15
+          done
+          echo "L'API ne répond pas" && exit 1

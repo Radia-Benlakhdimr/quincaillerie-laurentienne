@@ -1,0 +1,19 @@
+name: Anomalie
+description: Signaler un bogue
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes: { label: Composante, options: [API, Web, Mobile, Bureau, RAG, CI/CD] }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: Étapes pour reproduire, value: "1.\n2.\n3." }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: Résultat attendu / obtenu }
+    validations: { required: true }
+  - type: input
+    id: request_id
+    attributes: { label: request_id (en-tête X-Request-ID), description: Aucune donnée personnelle ni capture contenant un mot de passe }

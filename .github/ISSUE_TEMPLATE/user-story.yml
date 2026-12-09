@@ -1,0 +1,31 @@
+name: Récit utilisateur
+description: Nouveau récit (gabarit de l'annexe A)
+labels: ["user-story"]
+body:
+  - type: input
+    id: id
+    attributes: { label: Identifiant, placeholder: "A-PCK-02" }
+    validations: { required: true }
+  - type: textarea
+    id: story
+    attributes:
+      label: Récit
+      value: "En tant que …, je veux …, afin de …"
+    validations: { required: true }
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Critères d'acceptation
+      description: Format Étant donné / lorsque / alors, un par ligne
+      value: "Étant donné …, lorsque …, alors …"
+    validations: { required: true }
+  - type: dropdown
+    id: priority
+    attributes: { label: Priorité, options: [Must, Should, Could, Won't] }
+    validations: { required: true }
+  - type: dropdown
+    id: points
+    attributes: { label: Estimation (points), options: ["1", "2", "3", "5", "8", "13"] }
+  - type: textarea
+    id: security
+    attributes: { label: Notes de sécurité }
