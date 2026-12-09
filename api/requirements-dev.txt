@@ -1,0 +1,8 @@
+-r requirements.txt
+pytest==9.1.1
+pytest-cov==7.1.0
+httpx==0.29.0
+ruff==0.17.6
+bandit==1.8.*
+pip-audit==2.7.*
+locust==2.32.*
