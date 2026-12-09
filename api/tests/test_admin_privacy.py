@@ -1,5 +1,7 @@
 """Modules 6 et 7 — administration, audit, rapports, Loi 25."""
 
+from datetime import UTC, datetime
+
 from sqlalchemy import select
 
 from app.models import AuditLog, Order, User
@@ -106,6 +108,22 @@ def test_reports(client, mk, world):
     top = client.get(f"{API}/admin/reports/top-products", headers=adm).json()
     assert top[0]["sku"] == "PER-1" and top[0]["units"] == 2
     assert client.get(f"{API}/admin/reports/sales-by-day", headers=adm).json()[0]["orders"] == 1
+
+
+def test_reports_use_montreal_calendar_days(client, mk, world, db):
+    """22 h 30 à Montréal le 9 mars = 03 h 30 UTC le 10 mars : la vente compte pour le 9 mars."""
+    _, adm = mk("admin")
+    _, ch = mk()
+    buy(client, ch, world["s1"].id, [(world["products"][0].id, 1)])
+    order = db.scalar(select(Order))
+    order.created_at = datetime(2026, 3, 10, 3, 30, tzinfo=UTC)
+    db.commit()
+    day = {"start": "2026-03-09", "end": "2026-03-09"}
+    nxt = {"start": "2026-03-10", "end": "2026-03-10"}
+    assert client.get(f"{API}/admin/reports/summary", params=day, headers=adm).json()["orders"] == 1
+    assert client.get(f"{API}/admin/reports/summary", params=nxt, headers=adm).json()["orders"] == 0
+    rows = client.get(f"{API}/admin/reports/sales-by-day", params=day, headers=adm).json()
+    assert rows[0]["day"] == "2026-03-09"
 
 
 def test_export_personal_data(client, mk, world):

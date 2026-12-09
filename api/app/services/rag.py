@@ -310,16 +310,15 @@ def retrieve(db: Session, question: str, k: int | None = None, language: str | N
     k = k or s.rag_top_k
     t0 = time.perf_counter()
     qvec = embed([question])[0]
-    lang_filter = "AND d.language = :lang" if language else ""
     params: dict = {"k": k * 4, "lang": language}
     if has_pgvector(db):
         params["q"] = _vec_literal(qvec)
         rows = db.execute(
             text(
-                f"""SELECT c.id, c.content, d.title, d.slug, d.language,
+                """SELECT c.id, c.content, d.title, d.slug, d.language,
                            1 - (c.embedding <=> CAST(:q AS vector)) AS score
                     FROM document_chunks c JOIN kb_documents d ON d.id = c.document_id
-                    WHERE true {lang_filter}
+                    WHERE (CAST(:lang AS text) IS NULL OR d.language = :lang)
                     ORDER BY c.embedding <=> CAST(:q AS vector) LIMIT :k"""
             ),
             params,
@@ -328,8 +327,9 @@ def retrieve(db: Session, question: str, k: int | None = None, language: str | N
     else:  # repli sans pgvector (petit corpus) : cosinus en Python
         rows = db.execute(
             text(
-                f"""SELECT c.id, c.content, d.title, d.slug, d.language, c.embedding
-                    FROM document_chunks c JOIN kb_documents d ON d.id = c.document_id WHERE true {lang_filter}"""
+                """SELECT c.id, c.content, d.title, d.slug, d.language, c.embedding
+                    FROM document_chunks c JOIN kb_documents d ON d.id = c.document_id
+                    WHERE (CAST(:lang AS text) IS NULL OR d.language = :lang)"""
             ),
             params,
         ).all()
@@ -344,10 +344,11 @@ def retrieve(db: Session, question: str, k: int | None = None, language: str | N
     if terms:
         for r in db.execute(
             text(
-                f"""SELECT c.id, c.content, d.title, d.slug, d.language,
+                """SELECT c.id, c.content, d.title, d.slug, d.language,
                            ts_rank(c.content_tsv, to_tsquery('simple', :t)) AS rank
                     FROM document_chunks c JOIN kb_documents d ON d.id = c.document_id
-                    WHERE c.content_tsv @@ to_tsquery('simple', :t) {lang_filter}
+                    WHERE c.content_tsv @@ to_tsquery('simple', :t)
+                      AND (CAST(:lang AS text) IS NULL OR d.language = :lang)
                     ORDER BY rank DESC LIMIT :k"""
             ),
             {**params, "t": terms},

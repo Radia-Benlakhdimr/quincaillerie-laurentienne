@@ -124,20 +124,19 @@ def ledger_mismatches(db: Session) -> list[dict]:
 
     Renvoie les lignes en désaccord (liste vide = grand livre cohérent).
     """
-    types = ", ".join(f"'{t}'" for t in ON_HAND_TYPES)
     sql = text(
-        f"""
+        """
         SELECT i.product_id, i.store_id, i.on_hand, COALESCE(m.total, 0) AS ledger
         FROM inventory i
         LEFT JOIN (
             SELECT product_id, store_id, SUM(quantity) AS total
-            FROM stock_movements WHERE type IN ({types})
+            FROM stock_movements WHERE type = ANY(:types)
             GROUP BY product_id, store_id
         ) m ON m.product_id = i.product_id AND m.store_id = i.store_id
         WHERE i.on_hand <> COALESCE(m.total, 0)
         """
     )
-    return [dict(r._mapping) for r in db.execute(sql)]
+    return [dict(r._mapping) for r in db.execute(sql, {"types": list(ON_HAND_TYPES)})]
 
 
 def reserved_mismatches(db: Session) -> list[dict]:
