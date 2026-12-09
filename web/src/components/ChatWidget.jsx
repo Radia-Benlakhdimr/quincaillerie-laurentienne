@@ -14,7 +14,11 @@ export default function ChatWidget() {
   const [sessionId, setSessionId] = useState(null);
   const endRef = useRef(null);
 
-  useEffect(() => endRef.current?.scrollIntoView?.({ behavior: "smooth" }), [messages]);
+  // Corps entre accolades : scrollIntoView() renvoie une promesse dans les navigateurs récents, et React
+  // prendrait toute valeur renvoyée par un effet pour une fonction de nettoyage (écran blanc).
+  useEffect(() => {
+    endRef.current?.scrollIntoView?.({ behavior: "smooth" });
+  }, [messages]);
 
   async function send(e) {
     e.preventDefault();

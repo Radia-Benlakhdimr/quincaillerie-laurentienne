@@ -241,6 +241,35 @@ describe("agent conversationnel", () => {
     await userEvent.click(screen.getByRole("button", { name: "Réponse utile" }));
     expect(await screen.findByText("Merci!")).toBeInTheDocument();
   });
+
+  it("ne plante pas quand scrollIntoView renvoie une promesse (navigateurs récents)", async () => {
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = () => Promise.resolve();
+    try {
+      mockFetch({
+        "POST /auth/refresh": { status: 401, body: {} },
+        "POST /chat/messages": {
+          body: {
+            session_id: "s2",
+            message_id: 4,
+            answer: "Ouvert de 8 h à 21 h",
+            refused: false,
+            language: "fr",
+            sources: [],
+            latency_ms: 10,
+          },
+        },
+      });
+      const { unmount } = renderApp(<ChatWidget />);
+      await userEvent.click(screen.getByRole("button", { name: /Conseiller/ }));
+      await userEvent.type(screen.getByLabelText("Posez votre question…"), "Heures?");
+      await userEvent.click(screen.getByRole("button", { name: "Envoyer" }));
+      expect(await screen.findByText(/8 h à 21 h/)).toBeInTheDocument();
+      unmount();
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
 });
 
 describe("erreurs", () => {
