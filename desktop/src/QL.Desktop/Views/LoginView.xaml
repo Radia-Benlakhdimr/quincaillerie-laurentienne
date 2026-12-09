@@ -1,0 +1,29 @@
+<UserControl x:Class="QL.Desktop.Views.LoginView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Border Width="420" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="28"
+                BorderBrush="{StaticResource Border}" BorderThickness="1" CornerRadius="8" Background="White">
+            <StackPanel>
+                <TextBlock Text="{Binding [login.title], Source={StaticResource Loc}}" Style="{StaticResource H1}" />
+                <Border Style="{StaticResource ErrorBanner}" Visibility="{Binding Error, Converter={StaticResource NullToVis}}">
+                    <TextBlock Text="{Binding Error}" TextWrapping="Wrap" Foreground="{StaticResource Danger}"
+                               AutomationProperties.LiveSetting="Assertive" />
+                </Border>
+                <TextBlock Text="{Binding [login.email], Source={StaticResource Loc}}" Style="{StaticResource Label}" />
+                <TextBox x:Name="EmailBox" Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}"
+                         AutomationProperties.Name="{Binding [login.email], Source={StaticResource Loc}}" />
+                <TextBlock Text="{Binding [login.password], Source={StaticResource Loc}}" Style="{StaticResource Label}" />
+                <!-- Le mot de passe n'est PAS lié au ViewModel : il est lu au clic puis effacé. -->
+                <PasswordBox x:Name="PasswordBox"
+                             AutomationProperties.Name="{Binding [login.password], Source={StaticResource Loc}}" />
+                <Button Content="{Binding [login.submit], Source={StaticResource Loc}}" Style="{StaticResource Primary}"
+                        IsDefault="True" Margin="0,18,0,0" Click="OnLogin"
+                        IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}" />
+                <ProgressBar IsIndeterminate="True" Height="4" Margin="0,10,0,0"
+                             Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                <TextBlock Text="{Binding ServerLabel}" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,14,0,0" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
