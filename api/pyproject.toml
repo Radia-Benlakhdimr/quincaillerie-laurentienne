@@ -1,0 +1,24 @@
+[project]
+name = "quincaillerie-laurentienne-api"
+version = "1.0.0"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE"]
+ignore = ["E501", "S101", "S105", "S106", "S608", "B008", "UP017"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "B"]
+"scripts/*" = ["S311"]
+
+[tool.coverage.run]
+omit = ["tests/*", "alembic/*", "scripts/*"]
+
+[tool.bandit]
+exclude_dirs = ["tests", "alembic"]
+skips = ["B101", "B608"]

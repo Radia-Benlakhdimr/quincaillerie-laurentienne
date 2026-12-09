@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Ancrages muraux">
+<rect width="400" height="400" fill="#f4f4f0"/>
+<rect x="40" y="40" width="320" height="320" rx="28" fill="#475569" opacity=".12"/>
+<circle cx="200" cy="170" r="70" fill="none" stroke="#475569" stroke-width="14"/>
+<path d="M150 170h100M200 120v100" stroke="#475569" stroke-width="14" stroke-linecap="round"/>
+<text x="200" y="295" text-anchor="middle" font-family="system-ui,sans-serif" font-size="26" font-weight="700" fill="#475569">Ancrages muraux</text>
+<text x="200" y="328" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" fill="#57534e">Wall anchors</text>
+</svg>

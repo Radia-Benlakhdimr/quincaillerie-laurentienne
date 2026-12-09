@@ -1,0 +1,18 @@
+# Versions testées (183 tests verts). Mettre à jour par Dependabot + CI.
+fastapi==0.165.2
+uvicorn[standard]==0.54.0
+sqlalchemy==2.1.10
+alembic==1.20.1
+psycopg[binary]==3.3.9
+pydantic[email]==2.13.5
+pydantic-settings==2.16.4
+email-validator==2.4.0
+argon2-cffi==25.1.0
+PyJWT==2.15.0
+pyotp==2.12.4
+cryptography==50.0.1
+slowapi==0.1.10
+stripe==17.1.0
+python-multipart==0.0.32
+pgvector==0.5.1
+openai==3.66.0
