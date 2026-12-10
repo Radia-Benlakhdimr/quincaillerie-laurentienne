@@ -1,0 +1,38 @@
+name: desktop-ci
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths: ["desktop/**", ".github/workflows/desktop-ci.yml"]
+  pull_request:
+    paths: ["desktop/**", ".github/workflows/desktop-ci.yml"]
+permissions:
+  contents: write   # publication dans GitHub Releases sur étiquette v*
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - run: dotnet restore QuincaillerieLaurentienne.Desktop.sln
+      - run: dotnet build QuincaillerieLaurentienne.Desktop.sln -c Release --no-restore
+      - run: dotnet test tests/QL.Desktop.Core.Tests -c Release --no-build --collect:"XPlat Code Coverage"
+      - name: Publication autonome win-x64
+        run: dotnet publish src/QL.Desktop/QL.Desktop.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
+      - name: Archive
+        shell: pwsh
+        run: Compress-Archive -Path publish/* -DestinationPath QuincaillerieLaurentienne-Desktop-win-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-win-x64
+          path: desktop/QuincaillerieLaurentienne-Desktop-win-x64.zip
+      - name: GitHub Release (étiquette v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: desktop/QuincaillerieLaurentienne-Desktop-win-x64.zip

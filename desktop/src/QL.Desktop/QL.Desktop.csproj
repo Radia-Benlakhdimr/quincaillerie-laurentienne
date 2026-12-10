@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Application WPF du personnel (A.8.3). Logique dans QL.Desktop.Core (MVVM, testée). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>QL.Desktop</RootNamespace>
+    <AssemblyName>QuincaillerieLaurentienne.Personnel</AssemblyName>
+    <Version>1.0.0</Version>
+    <!-- Permet de compiler sur Linux (CI) ; l'exécution exige Windows. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\QL.Desktop.Core\QL.Desktop.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- ZXing.Net : génération du code QR de MFA et décodage des codes de cueillette -->
+    <PackageReference Include="ZXing.Net" Version="0.16.10" />
+    <!-- Caméra (facultatif) : capture d'images de la webcam -->
+    <PackageReference Include="OpenCvSharp4" Version="4.10.0.20241108" />
+    <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.10.0.20241108" />
+    <PackageReference Include="OpenCvSharp4.WpfExtensions" Version="4.10.0.20241108" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

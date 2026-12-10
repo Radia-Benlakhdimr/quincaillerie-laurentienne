@@ -1,0 +1,79 @@
+<UserControl x:Class="QL.Desktop.Views.InventoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+            <TextBox Width="260" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0"
+                     ToolTip="{Binding [inv.search], Source={StaticResource Loc}}"
+                     AutomationProperties.Name="{Binding [inv.search], Source={StaticResource Loc}}">
+                <TextBox.InputBindings>
+                    <KeyBinding Key="Enter" Command="{Binding RefreshCommand}" />
+                </TextBox.InputBindings>
+            </TextBox>
+            <Button Content="{Binding [app.refresh], Source={StaticResource Loc}}" Command="{Binding RefreshCommand}" />
+            <CheckBox Content="{Binding [inv.low_only], Source={StaticResource Loc}}" IsChecked="{Binding LowOnly}" VerticalAlignment="Center" Margin="8,0,0,0" />
+            <Button DockPanel.Dock="Right" Content="{Binding [inv.export_low_csv], Source={StaticResource Loc}}" Command="{Binding ExportLowStockCommand}" Margin="8,0,0,0" />
+            <Button DockPanel.Dock="Right" Content="{Binding [inv.export_csv], Source={StaticResource Loc}}" Command="{Binding ExportCommand}" />
+        </DockPanel>
+        <Border DockPanel.Dock="Top" Style="{StaticResource ErrorBanner}" Visibility="{Binding Error, Converter={StaticResource NullToVis}}">
+            <TextBlock Text="{Binding Error}" TextWrapping="Wrap" Foreground="{StaticResource Danger}" AutomationProperties.LiveSetting="Assertive" />
+        </Border>
+        <Border DockPanel.Dock="Top" Style="{StaticResource InfoBanner}" Visibility="{Binding Info, Converter={StaticResource NullToVis}}">
+            <TextBlock Text="{Binding Info}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+        </Border>
+        <!-- Panneau d'ajustement + historique du produit sélectionné -->
+        <Border DockPanel.Dock="Right" Width="340" Margin="16,0,0,0" BorderBrush="{StaticResource Border}" BorderThickness="1" Padding="14" CornerRadius="6">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Text="{Binding Selected.NameFr}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Selected.Sku}" Foreground="{StaticResource Muted}" FontFamily="Consolas" />
+                    <TextBlock Text="{Binding [inv.adjust], Source={StaticResource Loc}}" FontSize="16" FontWeight="SemiBold" Margin="0,12,0,0" />
+                    <TextBlock Text="{Binding [inv.delta], Source={StaticResource Loc}}" Style="{StaticResource Label}" />
+                    <TextBox Text="{Binding Delta, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding [inv.delta], Source={StaticResource Loc}}" />
+                    <TextBlock Text="{Binding [inv.reason], Source={StaticResource Loc}}" Style="{StaticResource Label}" />
+                    <ComboBox IsEditable="True" Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}" ItemsSource="{Binding ReasonSuggestions}"
+                              AutomationProperties.Name="{Binding [inv.reason], Source={StaticResource Loc}}" />
+                    <Button Content="{Binding [inv.apply], Source={StaticResource Loc}}" Style="{StaticResource Primary}" Command="{Binding AdjustCommand}"
+                            Margin="0,12,0,0" HorizontalAlignment="Left" />
+                    <TextBlock Text="{Binding [inv.movements], Source={StaticResource Loc}}" FontSize="16" FontWeight="SemiBold" Margin="0,18,0,6" />
+                </StackPanel>
+                <DataGrid ItemsSource="{Binding Movements}" FontSize="12" RowHeight="24">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Date" Binding="{Binding CreatedAt, Converter={StaticResource Date}}" Width="110" />
+                        <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="80" />
+                        <DataGridTextColumn Header="±" Binding="{Binding Quantity}" Width="40" />
+                        <DataGridTextColumn Header="{Binding [inv.reason], Source={StaticResource Loc}}" Binding="{Binding Reason}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+            <Button Content="{Binding [app.previous], Source={StaticResource Loc}}" Command="{Binding PreviousPageCommand}" />
+            <TextBlock Text="{Binding PageLabel}" VerticalAlignment="Center" Margin="4,0,12,0" />
+            <Button Content="{Binding [app.next], Source={StaticResource Loc}}" Command="{Binding NextPageCommand}" />
+        </StackPanel>
+        <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="SKU" Binding="{Binding Sku}" Width="100" />
+                <DataGridTextColumn Header="{Binding [prep.product], Source={StaticResource Loc}}" Binding="{Binding NameFr}" Width="*" />
+                <DataGridTextColumn Header="{Binding [inv.brand], Source={StaticResource Loc}}" Binding="{Binding Brand}" Width="110" />
+                <DataGridTextColumn Header="{Binding [inv.on_hand], Source={StaticResource Loc}}" Binding="{Binding OnHand}" Width="80" />
+                <DataGridTextColumn Header="{Binding [inv.reserved], Source={StaticResource Loc}}" Binding="{Binding Reserved}" Width="80" />
+                <DataGridTextColumn Header="{Binding [inv.available], Source={StaticResource Loc}}" Binding="{Binding Available}" Width="90" />
+                <DataGridTextColumn Header="{Binding [prep.status], Source={StaticResource Loc}}" Binding="{Binding Status, Converter={StaticResource Status}}" Width="110" />
+            </DataGrid.Columns>
+            <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Status}" Value="low_stock">
+                            <Setter Property="Background" Value="#FEF3C7" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Status}" Value="out_of_stock">
+                            <Setter Property="Background" Value="{StaticResource DangerLight}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.RowStyle>
+        </DataGrid>
+    </DockPanel>
+</UserControl>
